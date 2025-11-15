@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { managerApi } from '../../utils/api';
-import { FaSync, FaEye } from 'react-icons/fa';
+import { FaSync, FaEye, FaEdit } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 import PostDetailModal from './PostDetailModal.jsx';
+import StatsUpdateModal from './StatsUpdateModal.jsx';
 
 export default function PostsList() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedPost, setSelectedPost] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  const [statsModalPost, setStatsModalPost] = useState(null);
 
   const fetchPosts = async () => {
     setLoading(true);
@@ -27,6 +29,10 @@ export default function PostsList() {
   const handleStatusUpdated = (id, status) => {
     setPosts(prev => prev.map(p => p.id === id ? { ...p, status } : p));
     setSelectedPost(prev => prev ? { ...prev, status } : prev);
+  };
+
+  const handleStatsUpdated = (id, likes, views) => {
+    setPosts(prev => prev.map(p => p.id === id ? { ...p, likes, views } : p));
   };
 
   const handleViewDetail = async (post) => {
@@ -77,6 +83,8 @@ export default function PostsList() {
               <th className="px-4 py-2 text-center">Ngày tạo</th>
               <th className="px-4 py-2 text-center">Cập nhật</th>
               <th className="px-4 py-2 text-center">Trạng thái</th>
+              <th className="px-4 py-2 text-center">Likes</th>
+              <th className="px-4 py-2 text-center">Views</th>
               <th className="px-4 py-2 text-center">Facebook</th>
               <th className="px-4 py-2 text-center">Chi tiết</th>
             </tr>
@@ -92,6 +100,19 @@ export default function PostsList() {
                 <td className="px-4 py-2 text-center">
                   <span className={`px-2 py-1 rounded text-xs font-semibold ${p.status === 'posted' ? 'bg-green-200 text-green-800' : 'bg-yellow-200 text-yellow-800'}`}>{p.status}</span>
                 </td>
+                <td className="px-4 py-2 text-center">
+                  <div className="flex items-center justify-center gap-2">
+                    <span className="font-semibold">{p.likes ?? 0}</span>
+                    <button
+                      className="p-1 rounded hover:bg-[#edead8] text-[#1e3932]"
+                      onClick={() => setStatsModalPost(p)}
+                      title="Cập nhật thống kê"
+                    >
+                      <FaEdit />
+                    </button>
+                  </div>
+                </td>
+                <td className="px-4 py-2 text-center font-semibold">{p.views ?? 0}</td>
                 <td className="px-4 py-2 text-center">
                   {p.facebook_url ? (
                     <a
@@ -118,7 +139,7 @@ export default function PostsList() {
               </tr>
             ))}
             {!posts.length && (
-              <tr><td colSpan="8" className="py-6 text-center">Không có bài viết</td></tr>
+              <tr><td colSpan="10" className="py-6 text-center">Không có bài viết</td></tr>
             )}
           </tbody>
         </table>
@@ -127,6 +148,11 @@ export default function PostsList() {
         post={selectedPost}
         onClose={() => setSelectedPost(null)}
         onStatusUpdated={handleStatusUpdated}
+      />
+      <StatsUpdateModal
+        post={statsModalPost}
+        onClose={() => setStatsModalPost(null)}
+        onStatsUpdated={handleStatsUpdated}
       />
     </div>
   );

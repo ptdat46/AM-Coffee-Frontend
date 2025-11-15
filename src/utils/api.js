@@ -115,6 +115,7 @@ export const managerApi = {
     getPosts: () => api.get('/manager/posts'),
     getPostDetail: (id) => api.get(`/manager/posts/${id}`),
     updateStatusPost: (id, status) => api.post('/manager/posts/update-status-post', { id, status }),
+    updatePostStats: (postId, likes, views) => api.post('/manager/posts/update-post-stats', { post_id: postId, likes, views }),
 };
 
 // Editor API methods
