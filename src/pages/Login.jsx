@@ -4,7 +4,6 @@ import { api, setAuthToken } from "../utils/api";
 import Cookies from 'js-cookie';
 import toast, { Toaster } from "react-hot-toast";
 import Header from '../components/Header';
-import { FaFacebook, FaGoogle } from "react-icons/fa";
 
 const Login = () => {
 
@@ -235,26 +234,6 @@ const Login = () => {
                             >
                                 {isLogin ? "Đăng nhập" : "Đăng ký"}
                             </button>
-                            {isLogin ? (
-                                <div className="flex flex-col gap-3">
-                                    <button
-                                        type="button"
-                                        onClick={console.log('dăng nhap qua fb')}
-                                        className="w-full py-3 px-4 bg-blue-700 hover:bg-blue-800 text-white font-medium rounded-lg shadow transition-all duration-300 flex items-center justify-center gap-2"
-                                    >
-                                        <FaFacebook size={22} />
-                                        Đăng nhập bằng Facebook
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={console.log('dăng nhap qua google')}
-                                        className="w-full py-3 px-4 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg shadow transition-all duration-300 flex items-center justify-center gap-2"
-                                    >
-                                        <FaGoogle size={22} />
-                                        Đăng nhập bằng Google
-                                    </button>
-                                </div>
-                            ) : (<></>)}
                         </form>
                     </div>
                 </div>

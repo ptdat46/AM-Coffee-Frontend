@@ -3,6 +3,14 @@ import { FiMenu } from "react-icons/fi";
 import Cookies from 'js-cookie';
 
 export default function Header() {
+    const handleLogout = () => {
+        Cookies.remove('authToken');
+        Cookies.remove('authRole');
+        Cookies.remove('email');
+        Cookies.remove('name');
+        window.location.href = '/';
+    }
+
     return (
         <header className="bg-white shadow px-4 py-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -22,10 +30,10 @@ export default function Header() {
                 <a href="/about-us" className="text-green-800 font-medium hover:underline">
                     Về chúng tôi
                 </a>
-                <a href="#" className="text-green-800 font-medium hover:underline">
+                <a href="/products" className="text-green-800 font-medium hover:underline">
                     Sản phẩm
                 </a>
-                <a href="#" className="text-green-800 font-medium hover:underline">
+                <a href="/news" className="text-green-800 font-medium hover:underline">
                     Tin tức
                 </a>
                 {!Cookies.get('name') ? (
@@ -36,7 +44,7 @@ export default function Header() {
                     <p className="text-green-800 font-medium">
                     Xin chào, {Cookies.get('name')}
                     </p>
-                    <button onClick={() => console.log('logout')} className="hover:underline cursor-pointer text-green-800 font-medium">Đăng xuất</button>
+                    <button onClick={handleLogout} className="hover:underline cursor-pointer text-green-800 font-medium">Đăng xuất</button>
                     </>
                 )}
 

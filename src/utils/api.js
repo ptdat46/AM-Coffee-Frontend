@@ -36,20 +36,26 @@ apiClient.interceptors.request.use(
 // Response interceptor - Xử lý response và error
 apiClient.interceptors.response.use(
     (response) => {
-        // Laravel thường trả về data trong response.data
-        // Nếu có response.data.data thì lấy đó, không thì lấy response.data
         const responseData = response.data?.data !== undefined ? response.data.data : response.data;
-        return { success: true, data: responseData };
+        return { success: true, data: responseData, status: response.status };
     },
     (error) => {
-        // outdated token, redirect to login
         if (error.response?.status === 401) {
             Cookies.remove('authToken');
-            window.location.href = '/';
+            const path = window.location.pathname || '/';
+            // Choose login target by section; default to user login
+            let target = '/login';
+            if (path.startsWith('/admin')) target = '/admin/login';
+            else if (path.startsWith('/manager')) target = '/manager/login';
+            else if (path.startsWith('/editor')) target = '/editor/login';
+            // Avoid reload loop if already at target or at home
+            if (path !== target && path !== '/') {
+                window.location.replace(target);
+            }
         }
-
         const errorMessage = error.response?.data?.message || error.message || 'Network Error';
-        return { success: false, error: errorMessage };
+        const errorData = error.response?.data?.errors || null;
+        return { success: false, error: errorMessage, data: errorData, status: error.response?.status };
     }
 );
 
@@ -76,6 +82,15 @@ export const setAuthToken = (token) => {
     });
 }
 
+export const setAuthRole = (role) => {
+    Cookies.set('authRole', role, {
+        expires: 7,
+        path: '/', 
+    });
+}
+
+
+
 // Admin API methods
 export const adminApi = {
     // Analytics
@@ -83,8 +98,27 @@ export const adminApi = {
     getWeeklyStats: () => api.get('/admin/analytics/weekly-stats'),
     
     // Employee Management
-    getAllEmployees: () => api.get('/admin/get-all-employees'),
-    addEmployee: (employeeData) => api.post('/admin/add-employee', employeeData),
-    deleteEmployees: (employeeIds) => api.post('/admin/delete-employees', { employee_ids: employeeIds }),
-    updateRoleEmployees: (employeeId, role) => api.post('/admin/update-role-employees', { employee_id: employeeId, role }),
+    getAllEmployees: () => api.get('/admin/employees/get-all-employees'),
+    addEmployee: (employeeData) => api.post('/admin/employees/add-employee', employeeData),
+    deleteEmployees: (employeeIds) => api.post('/admin/employees/delete-employees', { "employees" : employeeIds }),
+    updateRoleEmployees: (employees) => api.post('/admin/employees/update-role-employees', { "employees" : employees }),
+
+    // Product Management
+    getAllProducts: () => api.get('/admin/products/get-all-products'),
+    addProduct: (productData) => api.post('/admin/products/add-product', productData),
+    deleteProduct: (productId) => api.post('/admin/products/delete-product', { id: productId }),
+    updateProduct: (productId, productData) => api.put(`/admin/products/update-product/${productId}`, productData),
+};
+
+// Manager API methods
+export const managerApi = {
+    getPosts: () => api.get('/manager/posts'),
+    getPostDetail: (id) => api.get(`/manager/posts/${id}`),
+    updateStatusPost: (id, status) => api.post('/manager/posts/update-status-post', { id, status }),
+};
+
+// Editor API methods
+export const editorApi = {
+    getAllMyPosts: () => api.get('/editor/posts/get-all-my-posts'),
+    addPost: (postData) => api.post('/editor/posts/add-post', postData),
 };

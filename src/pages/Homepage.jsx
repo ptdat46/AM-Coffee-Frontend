@@ -1,11 +1,42 @@
 import { FaStar, FaCoffee, FaMapMarkerAlt } from "react-icons/fa";
 import banner from '../assets/starbucks-banner.jpg';
+import { useState, useEffect } from 'react';
+import { api } from '../utils/api';
 
 import Header from '../components/Header.jsx';
+import Feedback from '../components/Feedback.jsx';
 
 export default function Homepage() {
+    const [products, setProducts] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [dataFetched, setDataFetched] = useState(false);
+
+    useEffect(() => {
+        if (dataFetched) return;
+
+        const fetchLatestProducts = async () => {
+            try {
+                const response = await api.get('/products');
+                if (response.success && response.data) {
+                    // Sort by created_at descending and take first 4
+                    const sortedProducts = response.data
+                        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+                        .slice(0, 4);
+                    setProducts(sortedProducts);
+                }
+            } catch (error) {
+                console.error('Error fetching products:', error);
+            } finally {
+                setLoading(false);
+                setDataFetched(true);
+            }
+        };
+
+        fetchLatestProducts();
+    }, [dataFetched]);
+
     return (
-        <div className="bg-[#eae1d3] min-h-screen w-full">
+        <div className="bg-[#eae1d3] min-h-screen w-full flex flex-col">
             {/* Header */}
             <Header />
 
@@ -61,36 +92,48 @@ export default function Homepage() {
                 <div className="max-w-7xl mx-auto px-4">
                     <h2 className="text-yellow-600 font-bold text-xl mb-2 tracking-widest uppercase">Sản phẩm</h2>
                     <h3 className="text-green-900 font-extrabold text-3xl md:text-4xl mb-3">Đa dạng &amp; đậm chất Việt</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 mt-8 mb-6">
-                        {/* Mẫu một sản phẩm */}
-                        <div className="flex flex-col items-center">
-                            <img src="https://geminicoffee.vn/wp-content/uploads/2023/06/xoai-chanh-leo-dua-hau.png" alt="Xoài chanh leo dưa hấu" className="w-[220px] h-[300px] object-cover rounded-lg shadow-lg" />
-                            <span className="mt-4 text-lg text-gray-800 font-bold">Xoài chanh leo dưa hấu</span>
+                    {loading ? (
+                        <div className="flex justify-center items-center py-12">
+                            <p className="text-gray-600">Đang tải sản phẩm...</p>
                         </div>
-                        <div className="flex flex-col items-center">
-                            <img src="https://geminicoffee.vn/wp-content/uploads/2023/06/dua-nha-dam.png" alt="Dứa nha đam" className="w-[220px] h-[300px] object-cover rounded-lg shadow-lg" />
-                            <span className="mt-4 text-lg text-gray-800 font-bold">Dứa nha đam</span>
-                        </div>
-                        <div className="flex flex-col items-center">
-                            <img src="https://geminicoffee.vn/wp-content/uploads/2023/06/dua-hau-vai.png" alt="Dưa hấu vải" className="w-[220px] h-[300px] object-cover rounded-lg shadow-lg" />
-                            <span className="mt-4 text-lg text-gray-800 font-bold">Dưa hấu vải</span>
-                        </div>
-                        <div className="flex flex-col items-center">
-                            <img src="https://geminicoffee.vn/wp-content/uploads/2023/06/oi-la-nep.png" alt="Ổi lá nếp" className="w-[220px] h-[300px] object-cover rounded-lg shadow-lg" />
-                            <span className="mt-4 text-lg text-gray-800 font-bold">Ổi lá nếp</span>
-                        </div>
-                    </div>
-                    <div className="flex justify-center mt-2">
-                        <button className="bg-yellow-600 text-green-900 font-extrabold py-3 px-10 rounded-full shadow hover:bg-yellow-700 transition-all">
-                            XEM MENU
-                        </button>
-                    </div>
+                    ) : (
+                        <>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mt-8 mb-6">
+                                {products.map((product) => (
+                                    <div key={product.id} className="group bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                                        <div className="relative overflow-hidden bg-gray-200 h-64">
+                                            <img
+                                                src={product.image_url}
+                                                alt={product.name}
+                                                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                                            />
+                                        </div>
+                                        <div className="p-4">
+                                            <h3 className="text-lg font-bold text-green-900 mb-2 line-clamp-2 group-hover:text-green-700 transition-colors">
+                                                {product.name}
+                                            </h3>
+                                            <p className="text-xl text-green-700 font-extrabold">
+                                                {product.price?.toLocaleString('vi-VN')}đ
+                                            </p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="flex justify-center mt-6">
+                                <a href="/products" className="bg-yellow-600 text-green-900 font-extrabold py-3 px-10 rounded-full shadow hover:bg-yellow-700 transition-all inline-block">
+                                    XEM MENU
+                                </a>
+                            </div>
+                        </>
+                    )}
                 </div>
             </section>
 
+            {/* Feedback Section */}
+            <Feedback />
 
             {/* Footer */}
-            <footer className="bg-white mt-5 py-3 text-center text-green-700 border-t">
+            <footer className="bg-white mt-auto py-3 text-center text-green-700 border-t">
                 <p>© {new Date().getFullYear()} AM Coffee Vietnam. Tôn vinh cà phê và kết nối mọi người.</p>
             </footer>
         </div>

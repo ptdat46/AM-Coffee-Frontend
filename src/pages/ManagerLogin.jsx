@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from "react-router-dom";
-import { api, setAuthToken } from "../utils/api";
+import { api, setAuthToken, setAuthRole } from "../utils/api";
 import Cookies from 'js-cookie';
 import toast, { Toaster } from "react-hot-toast";
 import AdminHeader from '../components/Admin/AdminHeader';
@@ -29,11 +29,14 @@ const ManagerLogin = () => {
       const res = await api.post('/manager/login', loginData);
       setIsLoading(false);
       if (res.success) {
-        setAuthToken(res.data.data.token);
+        setAuthToken(res.data.token);
+        setAuthRole('manager');
         Cookies.set('email', loginData.email);
-        Cookies.set('name', res.data.data.user.name || loginData.email);
-        toast.success((res.data.message || 'Đăng nhập thành công') + '...');
-        setTimeout(() => navigate('/'), 800);
+        Cookies.set('name', res.data.user.name || loginData.email);
+        toast.success('Đăng nhập thành công. Chuyển trang trong vòng 1s...');
+        setTimeout(() => {
+          navigate('/manager/dashboard');
+        }, 1000);
       } else {
         toast.error(res.error || 'Đăng nhập thất bại');
         setLoginData({ email: '', password: '' });

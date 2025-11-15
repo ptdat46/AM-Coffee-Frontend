@@ -1,9 +1,17 @@
 import logo from '../../assets/starbucks-logo.jpg';
 import { FiMenu } from "react-icons/fi";
 import Cookies from 'js-cookie';
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 
 export default function Header() {
+    const handleLogout = () => {
+        Cookies.remove('authToken');
+        Cookies.remove('authRole');
+        Cookies.remove('email');
+        Cookies.remove('name');
+        window.location.href = '/';
+    }
+
     return (
         <header className="bg-white shadow px-4 py-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -20,7 +28,7 @@ export default function Header() {
                 </span>)}
                 
             </div>
-            <nav className="hidden md:flex gap-8">
+            <nav className="hidden md:flex gap-8 items-center">
                 <a href="/" className="text-green-800 font-medium hover:underline">
                     Trang chủ
                 </a>
@@ -28,9 +36,12 @@ export default function Header() {
                     <a href="/login" className="text-green-800 font-medium hover:underline">
                         Đăng nhập
                     </a>
-                ) : (<p className="text-green-800 font-medium">
-                    Admin
-                </p>)}
+                ) : (
+                    <>
+                        <p className="text-green-800 font-medium">Admin</p>
+                        <button onClick={handleLogout} className="hover:underline cursor-pointer text-green-800 font-medium">Đăng xuất</button>
+                    </>
+                )}
 
             </nav>
             <div className="md:hidden">

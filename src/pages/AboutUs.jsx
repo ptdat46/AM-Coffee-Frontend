@@ -57,7 +57,7 @@ export default function AboutUs() {
                     <p className="mb-2 text-green-800 text-base">Bạn có thể liên hệ và theo dõi AM Coffee qua các nền tảng mạng xã hội:</p>
                     <div className="flex gap-10">
                         <a
-                            href="https://facebook.com"
+                            href="https://www.facebook.com/profile.php?id=61582820806386"
                             target="_blank"
                             className="flex items-center gap-2 px-4 py-2 bg-[#eae1d3] border-2 border-green-700 text-green-900 rounded-xl text-lg font-semibold shadow hover:bg-green-700 hover:text-white transition"
                             rel="noopener noreferrer"
